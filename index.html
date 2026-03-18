@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CRM Pro - Sistema de gestión para negocios de seguridad">
+  <title>CRM Pro | Tecnología y Seguridad del Caribe</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap"
+    rel="stylesheet">
+
+  <!-- Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+
+  <!-- Supabase -->
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+
+  <!-- Charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+  <div id="app">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon">🛡️</div>
+        <div>
+          <h1 id="sidebar-biz-name">CRM Pro</h1>
+          <span>Sistema de Gestión</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <span class="nav-section-label">Principal</span>
+        <button class="nav-item active" data-tab="dashboard" onclick="navigate('dashboard')">
+          <i data-lucide="layout-dashboard"></i> Dashboard
+        </button>
+        <button class="nav-item" data-tab="clients" onclick="navigate('clients')">
+          <i data-lucide="users"></i> Clientes
+        </button>
+        <button class="nav-item" data-tab="leads" onclick="navigate('leads')">
+          <i data-lucide="trending-up"></i> Pipeline
+        </button>
+
+        <span class="nav-section-label">Ventas</span>
+        <button class="nav-item" data-tab="quotes" onclick="navigate('quotes')">
+          <i data-lucide="file-text"></i> Cotizaciones
+        </button>
+        <button class="nav-item" data-tab="products" onclick="navigate('products')">
+          <i data-lucide="package"></i> Catálogo
+        </button>
+
+        <span class="nav-section-label">Operaciones</span>
+        <button class="nav-item" data-tab="installations" onclick="navigate('installations')">
+          <i data-lucide="wrench"></i> Instalaciones
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="nav-item" data-tab="settings" onclick="navigate('settings')">
+          <i data-lucide="settings"></i> Configuración
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="main-content">
+      <!-- TOPBAR -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <h2 class="topbar-title">Dashboard</h2>
+          <p class="topbar-sub text-muted text-sm">Resumen de tu negocio</p>
+        </div>
+        <div class="topbar-right">
+          <button class="btn btn-ghost btn-icon d-mobile" id="menu-toggle"
+            onclick="document.getElementById('sidebar').classList.toggle('open')">
+            <i data-lucide="menu"></i>
+          </button>
+          <div id="topbar-biz" style="display:flex;align-items:center;gap:10px">
+            <div id="topbar-avatar" class="avatar" style="width:36px;height:36px;font-size:13px">TC</div>
+            <span id="topbar-biz-name" style="font-size:13px;font-weight:600;display:none">CRM Pro</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- PAGE -->
+      <main class="page" id="page-content">
+        <div class="empty-state">
+          <i data-lucide="loader" style="animation:spin 1s linear infinite"></i>
+          <p>Cargando datos...</p>
+        </div>
+      </main>
+    </div>
+
+    <!-- MOBILE NAV -->
+    <nav class="mobile-nav">
+      <button class="mobile-nav-item active" data-tab="dashboard" onclick="navigate('dashboard')">
+        <i data-lucide="layout-dashboard"></i>
+        <span>Panel</span>
+      </button>
+      <button class="mobile-nav-item" data-tab="clients" onclick="navigate('clients')">
+        <i data-lucide="users"></i>
+        <span>Clientes</span>
+      </button>
+      <button class="mobile-nav-item" data-tab="quotes" onclick="navigate('quotes')">
+        <i data-lucide="file-text"></i>
+        <span>Cotizar</span>
+      </button>
+      <button class="mobile-nav-item" data-tab="leads" onclick="navigate('leads')">
+        <i data-lucide="trending-up"></i>
+        <span>Pipeline</span>
+      </button>
+      <button class="mobile-nav-item" data-tab="installations" onclick="navigate('installations')">
+        <i data-lucide="wrench"></i>
+        <span>Servicios</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container"></div>
+
+  <!-- Spin animation for loader -->
+  <style>
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+  </style>
+
+  <!-- SCRIPTS (order matters) -->
+  <script src="js/app.js"></script>
+  <script src="js/clients.js"></script>
+  <script src="js/leads.js"></script>
+  <script src="js/quotes.js"></script>
+  <script src="js/modules.js"></script>
+
+  <script>
+    // Boot the app
+    (async () => {
+      // Render icons
+      lucide.createIcons();
+
+      // Update sidebar/topbar branding
+      updateBranding();
+
+      // Load data from Supabase
+      try {
+        await loadAll();
+      } catch (e) {
+        showToast('Error al conectar con la nube. Verifica tu conexión.', 'error');
+      }
+
+      // Navigate to default page
+      navigate('dashboard');
+      lucide.createIcons();
+    })();
+  </script>
+
+</body>
+
+</html>

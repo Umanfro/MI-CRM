@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Formulario de registro de clientes">
+    <title>Solicitud de Servicio</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Inter:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <!-- Supabase -->
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+
+    <style>
+        :root {
+            --primary: #6c63ff;
+            --primary-glow: #6c63ff25;
+            --accent: #00e5a0;
+            --accent-glow: #00e5a015;
+            --bg: #0a0b0f;
+            --surface: #111318;
+            --card: #181b22;
+            --border: #ffffff0d;
+            --border-focus: #6c63ff55;
+            --text: #f0f2f8;
+            --muted: #6b7280;
+            --danger: #ff4d6d;
+            --radius: 14px;
+            --radius-sm: 9px;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+            background-image:
+                radial-gradient(ellipse 60% 40% at 50% -10%, #6c63ff18, transparent),
+                radial-gradient(ellipse 40% 30% at 80% 100%, #00e5a010, transparent);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .logo-wrap {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 64px;
+            height: 64px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            font-size: 28px;
+            margin-bottom: 16px;
+            box-shadow: 0 8px 32px var(--primary-glow);
+        }
+
+        #biz-logo {
+            width: 64px;
+            height: 64px;
+            border-radius: 14px;
+            object-fit: contain;
+            background: white;
+            padding: 6px;
+            box-shadow: 0 8px 32px #00000040;
+            display: none;
+            margin: 0 auto 16px;
+        }
+
+        .header h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 26px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, var(--text), #9ca3af);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            font-size: 14px;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        /* Card */
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 28px;
+            box-shadow: 0 24px 80px #00000060;
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 7px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .input,
+        .select,
+        .textarea {
+            width: 100%;
+            padding: 12px 14px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text);
+            font-size: 15px;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            -webkit-appearance: none;
+        }
+
+        .input:focus,
+        .select:focus,
+        .textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-glow);
+        }
+
+        .input::placeholder,
+        .textarea::placeholder {
+            color: var(--muted);
+        }
+
+        .select {
+            cursor: pointer;
+        }
+
+        .select option {
+            background: var(--card);
+        }
+
+        .textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        /* Two columns */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        @media (max-width: 380px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Submit button */
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--primary), #8b84ff);
+            border: none;
+            border-radius: var(--radius-sm);
+            color: white;
+            font-size: 15px;
+            font-weight: 700;
+            font-family: 'Outfit', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 20px var(--primary-glow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 28px var(--primary-glow);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Spinner */
+        .spinner {
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            display: none;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Required marker */
+        .req {
+            color: var(--accent);
+            margin-left: 3px;
+        }
+
+        /* Error */
+        .error-msg {
+            font-size: 12px;
+            color: var(--danger);
+            margin-top: 6px;
+            display: none;
+        }
+
+        /* Success state */
+        .success-screen {
+            display: none;
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .success-icon {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: var(--accent-glow);
+            border: 2px solid var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin: 0 auto 20px;
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            from {
+                transform: scale(0);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .success-screen h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 22px;
+            font-weight: 800;
+            margin-bottom: 10px;
+            color: var(--accent);
+        }
+
+        .success-screen p {
+            font-size: 14px;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 24px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .footer strong {
+            color: #4b5563;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- Header -->
+        <div class="header">
+            <img id="biz-logo" src="" alt="Logo">
+            <div class="logo-wrap" id="biz-icon">🛡️</div>
+            <h1 id="biz-name">Solicitud de Servicio</h1>
+            <p>Completa tus datos y nos pondremos en contacto contigo <br>para darte una atención personalizada.</p>
+        </div>
+
+        <!-- Form Card -->
+        <div class="card">
+            <div id="form-section">
+                <form id="reg-form" novalidate>
+
+                    <div class="form-group">
+                        <label class="form-label">Nombre Completo <span class="req">*</span></label>
+                        <input class="input" id="f-name" name="name" type="text" placeholder="Ej. Juan Pérez García"
+                            required autocomplete="name">
+                        <div class="error-msg" id="err-name">Por favor ingresa tu nombre.</div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Teléfono / WhatsApp <span class="req">*</span></label>
+                            <input class="input" id="f-phone" name="phone" type="tel" placeholder="+52 55 1234 5678"
+                                required autocomplete="tel">
+                            <div class="error-msg" id="err-phone">Ingresa tu teléfono.</div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Email</label>
+                            <input class="input" id="f-email" name="email" type="email" placeholder="correo@ejemplo.com"
+                                autocomplete="email">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Dirección / Ubicación</label>
+                        <input class="input" id="f-company" name="company"
+                            placeholder="Colonia, Ciudad o nombre del negocio" autocomplete="street-address">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">¿Qué tipo de servicio necesitas?</label>
+                        <select class="select" id="f-stage" name="stage">
+                            <option value="new">— Selecciona una opción —</option>
+                            <option value="new">Cámaras de seguridad (CCTV)</option>
+                            <option value="new">Sistema de alarma</option>
+                            <option value="new">Control de acceso</option>
+                            <option value="new">Cercas eléctricas</option>
+                            <option value="new">Otro / No sé aún</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Cuéntanos más sobre lo que necesitas</label>
+                        <textarea class="textarea" id="f-notes" name="notes"
+                            placeholder="Ej. Necesito 4 cámaras para una bodega de 200m²..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn-submit" id="btn-submit">
+                        <span id="btn-text">✉️ Enviar solicitud</span>
+                        <div class="spinner" id="spinner"></div>
+                    </button>
+
+                </form>
+            </div>
+
+            <!-- Success screen -->
+            <div class="success-screen" id="success-screen">
+                <div class="success-icon">✅</div>
+                <h2>¡Solicitud enviada!</h2>
+                <p>Gracias, hemos recibido tu información.<br>
+                    Nos pondremos en contacto contigo <strong>muy pronto</strong> para darte una cotización
+                    personalizada.</p>
+            </div>
+        </div>
+
+        <div class="footer">
+            Formulario seguro · Powered by <strong>CRM Pro</strong>
+        </div>
+    </div>
+
+    <script>
+        // ── CONFIG: mismo proyecto Supabase ──────────────────────────────
+        const SU_URL = 'https://yohkaklpwuspnxslldva.supabase.co';
+        const SU_KEY = 'sb_publishable_q43HfD2S3tvieUWMhw3eRQ_-3RyanPp';
+        const db = window.supabase.createClient(SU_URL, SU_KEY);
+
+        // ── Cargar info del negocio desde localStorage del CRM ───────────
+        try {
+            const settings = JSON.parse(localStorage.getItem('crm-settings') || '{}');
+            if (settings.businessName) {
+                document.getElementById('biz-name').textContent = '¿Necesitas seguridad?';
+                document.title = settings.businessName + ' — Solicitud';
+            }
+            if (settings.logo) {
+                document.getElementById('biz-logo').src = settings.logo;
+                document.getElementById('biz-logo').style.display = 'block';
+                document.getElementById('biz-icon').style.display = 'none';
+            }
+        } catch (e) { }
+
+        // ── Submit ────────────────────────────────────────────────────────
+        document.getElementById('reg-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const name = document.getElementById('f-name').value.trim();
+            const phone = document.getElementById('f-phone').value.trim();
+
+            // Validate required fields
+            let ok = true;
+            document.getElementById('err-name').style.display = name ? 'none' : 'block';
+            document.getElementById('err-phone').style.display = phone ? 'none' : 'block';
+            if (!name || !phone) return;
+
+            // Loading state
+            document.getElementById('btn-text').textContent = 'Enviando...';
+            document.getElementById('spinner').style.display = 'block';
+            document.getElementById('btn-submit').disabled = true;
+
+            const data = {
+                name,
+                phone,
+                email: document.getElementById('f-email').value.trim() || null,
+                company: document.getElementById('f-company').value.trim() || null,
+                notes: document.getElementById('f-notes').value.trim() || null,
+                stage: 'new',
+                value: null,
+            };
+
+            try {
+                const { error } = await db.from('leads').insert([data]);
+                if (error) throw error;
+
+                // Show success
+                document.getElementById('form-section').style.display = 'none';
+                document.getElementById('success-screen').style.display = 'block';
+
+            } catch (err) {
+                console.error(err);
+                document.getElementById('btn-text').textContent = '✉️ Enviar solicitud';
+                document.getElementById('spinner').style.display = 'none';
+                document.getElementById('btn-submit').disabled = false;
+                alert('Hubo un error al enviar. Intenta de nuevo.');
+            }
+        });
+    </script>
+
+</body>
+
+</html>
